@@ -1,13 +1,13 @@
-import Link from "next/link";
+import { NotFoundState } from "@/shared/components/not-found-state";
 
 export default function NotFoundPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-xl font-semibold">Sayfa bulunamadı</h1>
-      <p className="text-muted-foreground text-sm">Aradığınız sayfa mevcut değil.</p>
-      <Link href="/" className="text-primary text-sm underline underline-offset-4">
-        Ana sayfaya dön
-      </Link>
+    <main
+      id="icerik"
+      tabIndex={-1}
+      className="focus-visible:outline-ring flex flex-1 items-center justify-center px-4 py-16 focus-visible:outline-2 focus-visible:-outline-offset-2"
+    >
+      <NotFoundState title="Sayfa bulunamadı" description="Aradığınız sayfa mevcut değil." />
     </main>
   );
 }

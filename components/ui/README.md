@@ -1,7 +1,8 @@
 # components/ui/
 
 shadcn **base-nova** stili (`@base-ui/react` primitive'leri) ile üretilen bileşenler:
-avatar, button, card, dialog, dropdown-menu, input. Yapılandırma: [`components.json`](../../components.json).
+aspect-ratio, avatar, badge, breadcrumb, button, card, dialog, dropdown-menu, empty, input,
+navigation-menu, pagination, separator, sheet, skeleton, tooltip. Yapılandırma: [`components.json`](../../components.json).
 
 ```bash
 npx shadcn@4.13.1 add <bileşen>

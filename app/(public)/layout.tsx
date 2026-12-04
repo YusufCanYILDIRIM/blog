@@ -10,7 +10,11 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-16">
+      <main
+        id="icerik"
+        tabIndex={-1}
+        className="focus-visible:outline-ring mx-auto w-full max-w-5xl flex-1 scroll-mt-16 px-4 py-10 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 sm:py-16"
+      >
         {children}
       </main>
       <SiteFooter />
