@@ -6,3 +6,4 @@ components/ui/*.tsx
 coverage
 *.md
 package-lock.json
+.orkestra

@@ -1,4 +1,9 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  findPublicProjectBySlug,
+  findPublicProjects,
+  findPublicProjectsByOwnerSlug,
+} from "@/features/projects/repositories/project.repository";
 import { seedDevelopmentData } from "@/prisma/seed-data";
 import { publicVisibilityWhere } from "@/shared/utils/public-visibility";
 import { createTestClient, resetDatabase } from "./test-db";
@@ -77,12 +82,85 @@ describe("public visibility", () => {
 
     const where = publicVisibilityWhere(now);
     const orderBy = { slug: "asc" } as const;
-    const posts = await db.post.findMany({ where, orderBy, select: { slug: true } });
-    const projects = await db.project.findMany({ where, orderBy, select: { slug: true } });
+    const posts = await db.post.findMany({
+      where,
+      orderBy,
+      take: records.length,
+      select: { slug: true },
+    });
+    const [projects, count] = await findPublicProjects(db, now, { skip: 0, take: records.length });
 
     const visible = [{ slug: "tam-simdi" }, { slug: "yayinda" }];
     expect(posts).toEqual(visible);
-    expect(projects).toEqual(visible);
+    expect(projects.map(({ slug }) => ({ slug }))).toEqual(visible);
+    expect(count).toBe(visible.length);
+    for (const record of records.slice(2)) {
+      expect(await findPublicProjectBySlug(db, now, record.slug)).toBeNull();
+    }
+  });
+});
+
+describe("public project repository", () => {
+  const now = new Date("2026-01-01T12:00:00Z");
+  const past = new Date("2025-01-01T12:00:00Z");
+  const ownerProfile = { slug: "sahip", displayName: "Örnek Kullanıcı" };
+
+  beforeEach(async () => {
+    const owner = await createOwner();
+    await db.profile.create({ data: { ...ownerProfile, userId: owner.id } });
+    const other = await db.user.create({
+      data: {
+        email: "diger@example.test",
+        name: "Diğer Kullanıcı",
+        profile: { create: { slug: "diger", displayName: "Diğer Kullanıcı" } },
+      },
+    });
+    const inactive = await db.user.create({
+      data: {
+        email: "pasif@example.test",
+        name: "Pasif Kullanıcı",
+        active: false,
+        profile: { create: { slug: "pasif", displayName: "Pasif Kullanıcı" } },
+      },
+    });
+
+    await db.project.createMany({
+      data: [
+        { slug: "ilk", publishedAt: now, ownerId: owner.id, sortOrder: 0 },
+        { slug: "ikinci", publishedAt: past, ownerId: owner.id, sortOrder: 0 },
+        { slug: "ucuncu", publishedAt: now, ownerId: other.id, sortOrder: 1 },
+        { slug: "gizli", publishedAt: now, ownerId: inactive.id, sortOrder: 0 },
+      ].map((project) => ({
+        ...project,
+        status: "PUBLISHED",
+        title: "Örnek",
+        content: "İçerik",
+      })),
+    });
+  });
+
+  it("paginates in public order and counts all visible projects", async () => {
+    const [first, firstCount] = await findPublicProjects(db, now, { skip: 0, take: 2 });
+    const [second, secondCount] = await findPublicProjects(db, now, { skip: 2, take: 1 });
+    expect(first.map(({ slug }) => slug)).toEqual(["ilk", "ikinci"]);
+    expect(second.map(({ slug }) => slug)).toEqual(["ucuncu"]);
+    expect([firstCount, secondCount]).toEqual([3, 3]);
+  });
+
+  it("reads detail by slug and hides inactive owners", async () => {
+    await expect(findPublicProjectBySlug(db, now, "ilk")).resolves.toMatchObject({
+      slug: "ilk",
+      content: "İçerik",
+      owner: { profile: ownerProfile },
+    });
+    await expect(findPublicProjectBySlug(db, now, "gizli")).resolves.toBeNull();
+    await expect(findPublicProjectBySlug(db, now, "yok")).resolves.toBeNull();
+  });
+
+  it("filters by owner profile and applies the limit", async () => {
+    const items = await findPublicProjectsByOwnerSlug(db, now, "sahip", 1);
+    expect(items.map(({ slug }) => slug)).toEqual(["ilk"]);
+    await expect(findPublicProjectsByOwnerSlug(db, now, "pasif", 6)).resolves.toEqual([]);
   });
 });
 
