@@ -21,6 +21,9 @@ export const ROUTES = {
   project(slug: string) {
     return `${ROUTES.PROJECTS}/${encodeURIComponent(slug)}`;
   },
+  blog(page?: number) {
+    return pageHref(ROUTES.BLOG, page);
+  },
   post(slug: string) {
     return `${ROUTES.BLOG}/${encodeURIComponent(slug)}`;
   },

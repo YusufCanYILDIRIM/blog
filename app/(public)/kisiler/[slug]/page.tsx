@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { ROUTES } from "@/constants/routes";
+import { PostCard } from "@/features/posts/components/post-card";
+import { getPostsByProfile } from "@/features/posts/services/post.service";
 import { ProfileHeader } from "@/features/profiles/components/profile-header";
 import { ProfileLinks } from "@/features/profiles/components/profile-links";
 import { getPublicProfileBySlug } from "@/features/profiles/services/profile.service";
@@ -43,7 +45,10 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const profile = await getPublicProfileBySlug(slug);
 
   if (!profile) notFound();
-  const projects = await getProjectsByProfile(profile.slug);
+  const [projects, posts] = await Promise.all([
+    getProjectsByProfile(profile.slug),
+    getPostsByProfile(profile.slug),
+  ]);
 
   return (
     <article className="max-w-3xl space-y-8 sm:space-y-10">
@@ -89,6 +94,23 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
               {projects.map((project) => (
                 <li key={project.slug} className="min-w-0">
                   <ProjectCard project={project} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+      {posts.length > 0 && (
+        <>
+          <Separator />
+          <section aria-labelledby="son-yazilar" className="space-y-4">
+            <h2 id="son-yazilar" className="text-2xl font-semibold tracking-tight">
+              Son yazılar
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {posts.map((post) => (
+                <li key={post.slug} className="min-w-0">
+                  <PostCard post={post} />
                 </li>
               ))}
             </ul>
