@@ -123,7 +123,7 @@ async function seedPosts(
       create: {
         slug,
         title,
-        content: `# ${title}\n\n- Örneği hazırla.\n- Sonucu gözden geçir.\n\n\`\`\`ts\nconst tamamlandi = true;\n\`\`\``,
+        content: `## Adımlar\n\n- Örneği hazırla.\n- Sonucu gözden geçir.\n\n\`\`\`ts\nconst tamamlandi = true;\n\`\`\``,
         status: post.status,
         publishedAt: toDate(post.date),
         authorId: userId,
@@ -145,7 +145,7 @@ async function seedProjects(tx: Tx, author: Author, userId: string): Promise<voi
         slug,
         title,
         summary: `${author.topic} üzerine örnek bir portfolyo çalışması.`,
-        content: `# ${title}\n\nTemel fikri küçük bir örnekle gösteren bir çalışma.`,
+        content: `Temel fikri küçük bir örnekle gösteren bir çalışma.\n\n## Neler var\n\n- Küçük, çalışır bir örnek\n- Kısa bir değerlendirme`,
         repoUrl: `https://example.com/depolar/${slug}`,
         liveUrl: `https://example.com/projeler/${slug}`,
         status: project.status,

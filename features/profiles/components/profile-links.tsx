@@ -1,5 +1,6 @@
 import { Code, Globe, Link as LinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toSafeHttpUrl } from "@/shared/utils/safe-url";
 import type { PublicProfile } from "../types/profile.types";
 
 interface ProfileLinksProps {
@@ -13,10 +14,8 @@ export function ProfileLinks({ profile }: ProfileLinksProps) {
     { label: "LinkedIn", href: profile.linkedinUrl, Icon: LinkIcon },
   ];
   const links = candidates.flatMap(({ label, href, Icon }) => {
-    const url = URL.parse(href ?? "");
-    return url && (url.protocol === "http:" || url.protocol === "https:")
-      ? [{ label, href: url.href, Icon }]
-      : [];
+    const url = toSafeHttpUrl(href);
+    return url ? [{ label, href: url, Icon }] : [];
   });
 
   if (links.length === 0) return null;

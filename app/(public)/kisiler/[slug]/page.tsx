@@ -15,6 +15,8 @@ import { ROUTES } from "@/constants/routes";
 import { ProfileHeader } from "@/features/profiles/components/profile-header";
 import { ProfileLinks } from "@/features/profiles/components/profile-links";
 import { getPublicProfileBySlug } from "@/features/profiles/services/profile.service";
+import { ProjectCard } from "@/features/projects/components/project-card";
+import { getProjectsByProfile } from "@/features/projects/services/project.service";
 
 interface ProfilePageProps {
   readonly params: Promise<{ readonly slug: string }>;
@@ -41,6 +43,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const profile = await getPublicProfileBySlug(slug);
 
   if (!profile) notFound();
+  const projects = await getProjectsByProfile(profile.slug);
 
   return (
     <article className="max-w-3xl space-y-8 sm:space-y-10">
@@ -72,6 +75,23 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
             <p className="text-muted-foreground leading-relaxed wrap-break-word whitespace-pre-line">
               {profile.bio}
             </p>
+          </section>
+        </>
+      )}
+      {projects.length > 0 && (
+        <>
+          <Separator />
+          <section aria-labelledby="projeler" className="space-y-4">
+            <h2 id="projeler" className="text-2xl font-semibold tracking-tight">
+              Projeler
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {projects.map((project) => (
+                <li key={project.slug} className="min-w-0">
+                  <ProjectCard project={project} />
+                </li>
+              ))}
+            </ul>
           </section>
         </>
       )}
