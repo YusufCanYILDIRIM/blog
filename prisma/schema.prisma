@@ -2,7 +2,7 @@
 //
 // Temel kurallar (bkz. docs/adr/0001-auth-better-auth.md ve docs/project-rules.md):
 // - Kullanıcı hesabı silinmez, `active = false` ile pasifleştirilir. İçerik
-//   ilişkileri (Profile, Post, Comment) `onDelete: Restrict` kullanır; bir
+//   ilişkileri (Profile, Project, Post, Comment) `onDelete: Restrict` kullanır; bir
 //   kullanıcı yanlışlıkla silinse bile yazıları zincirleme silinmez.
 // - Yalnızca auth verisi (Session, Account) kullanıcıyla birlikte silinir.
 // - Public görünürlük: `status = PUBLISHED` ve `publishedAt <= now()`.
@@ -29,6 +29,14 @@ enum PostStatus {
   @@map("post_status")
 }
 
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("project_status")
+}
+
 // ─────────────────────────────────────────────
 // Kimlik (Better Auth çekirdek tabloları)
 // Alanlar better-auth 1.7 `getAuthTables` tanımıyla birebir eşleşir; id'ler
@@ -50,6 +58,7 @@ model User {
 
   profile  Profile?
   posts    Post[]
+  projects Project[]
   comments Comment[]
   accounts Account[]
   sessions Session[]
@@ -136,6 +145,30 @@ model Profile {
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@map("profiles")
+}
+
+/// Kullanıcının portfolyo projesi. Yayın durumu ve tarihi public görünürlüğü belirler.
+model Project {
+  id          String        @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String        @unique
+  summary     String?       @db.Text
+  content     String        @db.Text
+  coverImage  String?
+  repoUrl     String?
+  liveUrl     String?
+  status      ProjectStatus @default(DRAFT)
+  publishedAt DateTime?
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId, status, publishedAt])
+  @@index([status, publishedAt])
+  @@map("projects")
 }
 
 // ─────────────────────────────────────────────

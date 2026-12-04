@@ -14,7 +14,7 @@ Bağlantı adresi `prisma.config.ts` içinden (`DATABASE_URL`) okunur. Çalışm
 - **Kimlik (Better Auth):** `User` (`active` ile pasifleştirme), `Session`, `Account`
   (`providerId + accountId` benzersiz), `Verification`. Bkz.
   [ADR 0001](../docs/adr/0001-auth-better-auth.md).
-- **Portfolyo:** `Profile` — `/kisiler/[slug]` için public kimlik; kullanıcı başına bir tane.
+- **Portfolyo:** `Profile` — `/kisiler/[slug]` için public kimlik; kullanıcı başına bir tane. `Project` — kullanıcının portfolyo projesi.
 - **Blog:** `Post` (`status`: `DRAFT`/`PUBLISHED`/`ARCHIVED`), `Category`, `Tag`, `PostTag`.
 - **Comment:** v1'de kullanılmıyor; mevcut veriyi korumak için tablo kaldırılmadı.
 
@@ -27,7 +27,8 @@ Bağlantı adresi `prisma.config.ts` içinden (`DATABASE_URL`) okunur. Çalışm
 
 ### Public görünürlük
 
-Bir yazı yalnızca `status = PUBLISHED` ve `publishedAt <= now()` ise public kanallarda görünür.
+Yazılar ve projeler yalnızca `status = PUBLISHED` ve `publishedAt <= now()` ise public kanallarda görünür.
+Tüm public sorgular `shared/utils/public-visibility.ts` içindeki ortak filtreyi kullanır.
 
 ## Komutlar
 
@@ -48,6 +49,11 @@ npm run prisma:studio     # Prisma Studio
 - `migrate deploy`, daha yeni bir migration'ı uygulanmış bir veritabanına sonradan eklenen eski
   damgalı bir migration'ı da uygular. Bu yüzden araya eklenen migration'lar, şema zaten ileri
   gitmişse hiçbir şey yapmayacak şekilde koşullu yazılır.
+
+## Geliştirme seed'i
+
+Migration'lar uygulandıktan sonra `DATABASE_URL` geliştirme veritabanını gösterirken `npm run prisma:seed` çalıştırın.
+Komut örnek yazarları ve içeriklerini ekler. Tekrar çalıştırıldığında mevcut örnek kayıtları korur.
 
 ## `users.bio` → `profiles.bio` geçişi ve kurtarma
 
