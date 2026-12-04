@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { siteConfig } from "@/config/site";
 import { MarkdownContent } from "./markdown-content";
 
 function render(content: string) {
@@ -12,6 +13,13 @@ describe("MarkdownContent", () => {
     "%s bağlantısına href eklemez",
     (url) => expect(render(`[x](${url})`)).toContain("<a>x</a>"),
   );
+
+  it("sitenin kendi tam adresini yeni sekmede açmaz", () => {
+    const own = new URL("/blog/ornek", siteConfig.url).href;
+    const markup = render(`[iç](${own})`);
+    expect(markup).toContain(`href="${own}"`);
+    expect(markup).not.toContain("target=");
+  });
 
   it("ters eğik çizgili adresi site içi göreli yol olarak bırakır", () => {
     // Markdown ayrıştırıcısı `\` karakterini `%5C` olarak kodlar; tarayıcı bunu başka bir alan adına çözmez.

@@ -1,5 +1,6 @@
 import Markdown, { type Components, type UrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { siteConfig } from "@/config/site";
 import { toSafeHttpUrl } from "@/shared/utils/safe-url";
 
 interface MarkdownContentProps {
@@ -13,11 +14,19 @@ const transformUrl: UrlTransform = (value, key) => {
   return toSafeHttpUrl(url) ?? undefined;
 };
 
+const siteOrigin = URL.parse(siteConfig.url)?.origin;
+
+/** Yalnız başka bir siteye giden http(s) bağlantıları yeni sekmede açılır. */
+function isExternalHttpUrl(href: string) {
+  const safe = toSafeHttpUrl(href);
+  return safe !== null && new URL(safe).origin !== siteOrigin;
+}
+
 const components: Components = {
   a: ({ href, children }) => {
     if (!href) return <a>{children}</a>;
 
-    const external = Boolean(toSafeHttpUrl(href));
+    const external = isExternalHttpUrl(href);
     return (
       <a
         href={href}
