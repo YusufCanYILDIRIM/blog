@@ -36,6 +36,7 @@ export async function resetDatabase(client: PrismaClient): Promise<void> {
     client.postTag.deleteMany(),
     client.comment.deleteMany(),
     client.post.deleteMany(),
+    client.project.deleteMany(),
     client.tag.deleteMany(),
     client.category.deleteMany(),
     client.profile.deleteMany(),
