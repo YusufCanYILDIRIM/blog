@@ -5,4 +5,10 @@
  */
 export const ROUTES = {
   HOME: "/",
+  PROJECTS: "/projeler",
+  BLOG: "/blog",
+  CONTACT: "/iletisim",
+  person(slug: string) {
+    return `/kisiler/${encodeURIComponent(slug)}`;
+  },
 } as const;
