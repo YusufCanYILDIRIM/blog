@@ -638,6 +638,8 @@ Prisma sorguları için Next.js'in `unstable_cache` veya React'ın `cache()` fon
 
 Veri getirme süresi uzun olan sayfalarda `<Suspense>` sınırları ile streaming aktif edilir; her route segmentinde anlamlı bir `loading.tsx` (iskelet/skeleton, bkz. 17.4) bulunur.
 
+> **İstisna — public detay sayfaları:** `loading.tsx` yanıtı stream olarak başlatır ve HTTP durum kodunu `200`'e sabitler; sonrasında çağrılan `notFound()` yalnızca `noindex` ekleyebilir, gerçek `404` dönemez. Bu yüzden `notFound()` çağıran public sayfaların (`/kisiler/[slug]`, `/blog/[slug]`, `/projeler/[slug]`) **üstündeki hiçbir segmentte** (kök `app/` ve `app/(public)/` dahil) `loading.tsx` bulunmaz. Yavaş bölümler sayfa içinde `<Suspense>` ile sarılır. Panel (`app/(dashboard)/`) bu istisnanın dışındadır.
+
 ```tsx
 // app/(dashboard)/projects/[projectId]/loading.tsx
 import { ProjectDetailSkeleton } from "@/shared/components/skeletons/project-detail-skeleton";
